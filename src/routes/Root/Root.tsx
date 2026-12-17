@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, Outlet, ScrollRestoration, useHref, useLocation } from 'react-router';
+import { Link, Outlet, useHref, useLocation } from 'react-router';
 
 import {
   Button,
@@ -11,6 +11,7 @@ import {
   MatomoTracker,
   MenuButton,
   NavigationBar,
+  NoteStackProvider,
   pictureToImageSet,
   ServiceVariantProvider,
   SkipLink,
@@ -24,8 +25,8 @@ import { NavMenu } from '@/components/NavMenu/NavMenu';
 import { Toaster } from '@/components/Toaster/Toaster';
 import { useLocalizedRoutes } from '@/hooks/useLocalizedRoutes';
 import { ModalProvider } from '@/hooks/useModal/ModalProvider';
-import { langLabels, supportedLanguageCodes, type LangCode } from '@/i18n/config';
-import { getNotifications } from '@/utils/notifications';
+import { langLabels, loadRemoteTranslations, supportedLanguageCodes, type LangCode } from '@/i18n/config';
+import { getNotifications, loadNotifications } from '@/utils/notifications';
 import { getLinkTo } from '@/utils/routeUtils';
 
 const LanguageButtonWrapper = ({ responsive }: { responsive?: boolean }) => {
@@ -51,6 +52,21 @@ const LanguageButtonWrapper = ({ responsive }: { responsive?: boolean }) => {
   );
 };
 
+const subscribeNothing = () => () => {};
+
+const getSiteId = () => {
+  const { hostname } = window.location;
+  if (hostname === 'osaamispolku.fi') {
+    return 36;
+  } else if (hostname === 'jodtestaus.fi') {
+    return 38;
+  } else {
+    return 37;
+  }
+};
+
+const getNoSiteId = () => undefined;
+
 const Root = () => {
   const {
     t,
@@ -61,16 +77,8 @@ const Root = () => {
   const location = useLocation();
   const { addTemporaryNote } = useNoteStack();
 
-  const hostname = window.location.hostname;
-  const { siteId } = React.useMemo(() => {
-    if (hostname === 'osaamispolku.fi') {
-      return { siteId: 36 };
-    } else if (hostname === 'jodtestaus.fi') {
-      return { siteId: 38 };
-    } else {
-      return { siteId: 37 };
-    }
-  }, [hostname]);
+  // The hostname is not known when the page is rendered on the server, so the tracker is rendered only after hydration.
+  const siteId = React.useSyncExternalStore(subscribeNothing, getSiteId, getNoSiteId);
 
   const moreInfoLinks = [
     {
@@ -159,7 +167,23 @@ const Root = () => {
     return () => window.clearTimeout(timeout);
   }, [location.pathname, location.hash, location.key]);
 
+  // The notifications are read from the remote translations, so they are loaded once after hydration.
+  const [notificationsLoaded, setNotificationsLoaded] = React.useState(false);
+  const notificationsRequested = React.useRef(false);
   React.useEffect(() => {
+    if (notificationsRequested.current) {
+      return;
+    }
+    notificationsRequested.current = true;
+    void loadRemoteTranslations()
+      .then(loadNotifications)
+      .finally(() => setNotificationsLoaded(true));
+  }, []);
+
+  React.useEffect(() => {
+    if (!notificationsLoaded) {
+      return;
+    }
     getNotifications().forEach((notification) => {
       addTemporaryNote(() => ({
         id: notification.id,
@@ -180,7 +204,7 @@ const Root = () => {
         isCollapsed: false,
       }));
     });
-  }, [addTemporaryNote, t, language]);
+  }, [notificationsLoaded, addTemporaryNote, t, language]);
 
   const { open: openCookieConsent } = useCookieConsent();
 
@@ -247,8 +271,9 @@ const Root = () => {
         language={language as LangCode}
       />
       <Toaster />
-      <ScrollRestoration />
-      <MatomoTracker trackerUrl="https://analytiikka.opintopolku.fi" siteId={siteId} pathname={location.pathname} />
+      {siteId && (
+        <MatomoTracker trackerUrl="https://analytiikka.opintopolku.fi" siteId={siteId} pathname={location.pathname} />
+      )}
     </div>
   );
 };
@@ -292,4 +317,13 @@ const RootWithCookieConsentProvider = () => {
   );
 };
 
-export default RootWithCookieConsentProvider;
+const RootRoute = () => (
+  <NoteStackProvider>
+    <ModalProvider>
+      <RootWithCookieConsentProvider />
+    </ModalProvider>
+  </NoteStackProvider>
+);
+
+export { clientMiddleware, middleware } from './loader';
+export default RootRoute;

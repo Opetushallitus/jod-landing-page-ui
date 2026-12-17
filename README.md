@@ -55,6 +55,18 @@ To update the JOD Design System to the latest version:
 2. Update the `@jod/design-system` dependency URL in `package.json` to point to the latest release `.tgz` file
 3. Run `npm install` to install the updated version
 
+## Server-side rendering
+
+The public pages are rendered on the server with [React Router framework mode](https://reactrouter.com/start/framework/installation) (`ssr: true`) on AWS Lambda, so that crawlers that do not run JavaScript see the content. Prerendering at build time was rejected, because the Home hero image changes weekly.
+
+- `server/lambda.ts` is the server entry. `npm run build` bundles it into `dist/server/index.js`, which `deploy.yml` deploys.
+- Requests share the `i18n` singleton, so the server never uses it: components take the language and the texts from `useTranslation`.
+- The first client render must equal the server HTML. Read `window` or the current time in an effect or with `useSyncExternalStore`, and switch layouts with CSS, because `useMediaQueries` is always `false` on the server.
+- The server renders the environment's Tolgee texts over the bundled ones, and the client loads the same language before it hydrates. The server reads the same `/i18n/` files as the browser from `SITE_URL`. Without `SITE_URL` (local development, e2e tests) both use the bundled texts.
+- The page slugs come from the bundled texts at build time. `/sitemap.xml` lists the pages of `src/routes.ts` at `SITE_URL`, or at the request's own origin without it.
+- The deploy keeps the previous build's assets, so open tabs and a rollback still find their files.
+- `npm run dev` and `npm run preview` render on the server too.
+
 ## End-to-end tests
 
 The Playwright tests in `e2e/` run against the UI only. The feedback API and the service notifications are replaced by
@@ -70,8 +82,8 @@ npm run test:e2e -- --ui   # watch and debug the tests in the Playwright UI
 ```
 
 - The tests use port 5180, so that they never reuse another Vite server running on the default port 5173.
-- Locally the tests start `vite dev` (or reuse one running on port 5180); in CI they run against `vite preview` of the
-  build.
+- Locally the tests start `react-router dev` (or reuse one running on port 5180); in CI they run against `vite preview`
+  of the build, which also server-renders the pages.
 - By default the tests run on Chrome only (desktop and mobile), in CI on the bundled Chromium, to keep the runs fast.
 - A request the fake does not handle fails the test, so a new API call needs a handler in `e2e/backend.ts`.
 
