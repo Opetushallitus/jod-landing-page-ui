@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import React from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
@@ -48,5 +49,7 @@ const Accessibility = () => {
 
   return <ArticleSectionPage title={t('accessibility.title')} intro={t('accessibility.intro')} sections={sections} />;
 };
+
+export const handle = { title: (t: TFunction) => t('accessibility.title') };
 
 export default Accessibility;

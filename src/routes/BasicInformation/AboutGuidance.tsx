@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import React from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
@@ -73,5 +74,7 @@ const AboutGuidance = () => {
     />
   );
 };
+
+export const handle = { title: (t: TFunction) => t('about-guidance.title') };
 
 export default AboutGuidance;

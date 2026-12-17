@@ -13,7 +13,7 @@ export const useLocalizedRoutes = () => {
       const pathnameParts: string[] = [];
       matches.forEach((match) => {
         const { id } = match;
-        if (id === 'root') {
+        if (id === 'lng') {
           // Add language to root
           pathnameParts.push(lng);
         } else if (id.includes('|')) {
