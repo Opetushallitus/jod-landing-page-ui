@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import React from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
@@ -84,5 +85,7 @@ const AboutInformationService = () => {
     />
   );
 };
+
+export const handle = { title: (t: TFunction) => t('about-information-service.title') };
 
 export default AboutInformationService;

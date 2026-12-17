@@ -1,7 +1,8 @@
+import type { TFunction } from 'i18next';
 import React from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { IconHeading, MainLayout, ScrollHeading, useMediaQueries } from '@jod/design-system';
+import { IconHeading, MainLayout, ScrollHeading } from '@jod/design-system';
 import { JodAi } from '@jod/design-system/icons';
 
 import { ArticleAccordion } from '@/components/ArticleAccordion';
@@ -13,7 +14,6 @@ import type { ArticleSection } from '../types';
 
 const AiUsage = () => {
   const { t } = useTranslation();
-  const { lg } = useMediaQueries();
   const title = t('ai-usage.title');
 
   const infoBoxItems: InfoboxItem[] = React.useMemo(() => {
@@ -169,11 +169,9 @@ const AiUsage = () => {
   return (
     <MainLayout breadcrumbComponent={<Breadcrumb />} navChildren={<ArticleSectionNavigation sections={sections} />}>
       <div className="px-5 sm:px-6 lg:pr-0">
-        {!lg && (
-          <div className="mb-8">
-            <ArticleSectionNavigation sections={sections} activeIndicator="dot" collapsed />
-          </div>
-        )}
+        <div className="mb-8 lg:hidden">
+          <ArticleSectionNavigation sections={sections} activeIndicator="dot" collapsed />
+        </div>
         <title>{title}</title>
         <IconHeading icon={<JodAi />} title={title} testId="about-ai-title" />
 
@@ -195,5 +193,7 @@ const AiUsage = () => {
     </MainLayout>
   );
 };
+
+export const handle = { title: (t: TFunction) => t('ai-usage.title') };
 
 export default AiUsage;

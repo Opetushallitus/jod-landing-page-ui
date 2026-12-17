@@ -1,8 +1,8 @@
 import React from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { Link, useLoaderData } from 'react-router';
 
-import { Accordion, cx, HeroCard, Picture, useMediaQueries } from '@jod/design-system';
+import { Accordion, cx, HeroCard, Picture } from '@jod/design-system';
 import { JodBuild, JodCertificate, JodFavs, JodOpenInNew, JodQuestionMark } from '@jod/design-system/icons';
 
 import heroSrc1 from '@/../assets/landing-page-hero-1.jpg?preset=hero';
@@ -11,13 +11,20 @@ import heroSrc3 from '@/../assets/landing-page-hero-3.jpg?preset=hero';
 import heroSrc4 from '@/../assets/landing-page-hero-4.jpg?preset=hero';
 import {
   LogoOpinfi,
-  LogoOpintopolkuEn,
-  LogoOpintopolkuFi,
-  LogoOpintopolkuSv,
+  LogoOpintopolku,
   LogoTyomarkkinatoriEn,
   LogoTyomarkkinatoriFi,
   LogoTyomarkkinatoriSv,
 } from '@/components/Logos';
+
+const heroImages = [heroSrc1, heroSrc2, heroSrc3, heroSrc4];
+
+// The hero rotates weekly; the server and the client loaders share this, so the HTML has the image the browser shows.
+const getHeroIndex = () => ({ heroIndex: Math.floor(Date.now() / (7 * 24 * 60 * 60 * 1000)) % heroImages.length });
+
+export const loader = getHeroIndex;
+
+export const clientLoader = getHeroIndex;
 
 const ExternalLink = ({
   children,
@@ -41,51 +48,25 @@ const MainCard = () => {
     i18n: { language },
   } = useTranslation();
 
-  const { sm } = useMediaQueries();
-
-  const firstCardRef = React.useRef<HTMLDivElement>(null);
-
-  React.useEffect(() => {
-    if (firstCardRef.current) {
-      const resizeObserver = new ResizeObserver((entries) => {
-        for (const entry of entries) {
-          if (entry.target.isSameNode(firstCardRef.current) && firstCardRef.current?.style) {
-            firstCardRef.current.style.marginTop = `-${(2 * entry.contentRect.height) / 3}px`;
-          }
-        }
-      });
-      resizeObserver.observe(firstCardRef.current);
-      return () => resizeObserver.disconnect();
-    }
-  }, []);
-
-  // Rotate hero image weekly
-  const heroSrc = React.useMemo(() => {
-    const heroImages = [heroSrc1, heroSrc2, heroSrc3, heroSrc4];
-    const weekNumber = Math.floor(Date.now() / (7 * 24 * 60 * 60 * 1000));
-    return heroImages[weekNumber % heroImages.length];
-  }, []);
-
-  const heroHeight = React.useMemo(() => {
-    return window.innerHeight - 68;
-    // oxlint-disable-next-line eslint-plugin-react-hooks/exhaustive-deps
-  }, [window.innerWidth]);
+  const { heroIndex } = useLoaderData<typeof loader>();
 
   return (
-    <>
-      {/* Hero aspect ratio = ((9 / 21) * 1440px) = 617px */}
-      <Picture
-        picture={heroSrc}
-        alt=""
-        role="none"
-        loading="eager"
-        fetchPriority="high"
-        sizes="1440px"
-        className="pointer-events-none w-(--breakpoint-xl) touch-none object-cover object-[71.7%_50%] select-none sm:h-[617px] sm:object-[70%_50%] md:object-[67.3%_50%] lg:object-[58.5%_50%] xl:object-[50%_50%]"
-        style={sm ? undefined : { height: heroHeight }}
-        testId="home-hero"
-      />
-      <div className="relative mx-auto max-w-[1092px] px-5 sm:px-6 xl:px-0" ref={firstCardRef}>
+    // The card sits in a row sized to a third of its height and grows upwards, so it overlaps the hero by two thirds.
+    <div className="grid grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,.33333fr)]">
+      <div>
+        {/* Hero aspect ratio = ((9 / 21) * 1440px) = 617px */}
+        <Picture
+          picture={heroImages[heroIndex]}
+          alt=""
+          role="none"
+          loading="eager"
+          fetchPriority="high"
+          sizes="1440px"
+          className="pointer-events-none h-[calc(100svh-68px)] w-(--breakpoint-xl) touch-none object-cover object-[71.7%_50%] select-none sm:h-[617px] sm:object-[70%_50%] md:object-[67.3%_50%] lg:object-[58.5%_50%] xl:object-[50%_50%]"
+          testId="home-hero"
+        />
+      </div>
+      <div className="relative mx-auto w-full max-w-[1092px] self-end px-5 sm:px-6 xl:px-0">
         <div className="max-w-[716px]">
           <HeroCard
             backgroundColor="var(--color-primary-1-dark-2)"
@@ -101,7 +82,7 @@ const MainCard = () => {
           />
         </div>
       </div>
-    </>
+    </div>
   );
 };
 
@@ -193,29 +174,6 @@ const Home = () => {
     t,
     i18n: { language },
   } = useTranslation();
-
-  const opintopolkuLogo = React.useMemo(() => {
-    switch (language) {
-      case 'sv':
-        return (
-          <LogoOpintopolkuSv
-            aria-label={t('home.how-competency-path-helps-you-opintopolku-title')}
-            className="h-7 max-w-full"
-          />
-        );
-      case 'en':
-        return (
-          <LogoOpintopolkuEn
-            aria-label={t('home.how-competency-path-helps-you-opintopolku-title')}
-            className="h-7 max-w-full"
-          />
-        );
-      default:
-        return (
-          <LogoOpintopolkuFi aria-label={t('home.how-competency-path-helps-you-opintopolku-title')} className="h-7" />
-        );
-    }
-  }, [language, t]);
 
   const tmtLogo = React.useMemo(() => {
     switch (language) {
@@ -336,7 +294,13 @@ const Home = () => {
         </div>
         <div className="mt-6 flex flex-col gap-7 font-arial text-body-md-mobile sm:flex-row sm:flex-wrap sm:text-body-md">
           <div className="md:max-w-xs flex flex-col gap-5">
-            <h3 className="flex h-[70px] flex-col items-start justify-center">{opintopolkuLogo}</h3>
+            <h3 className="flex h-[70px] flex-col items-start justify-center">
+              <LogoOpintopolku
+                language={language}
+                alt={t('home.how-competency-path-helps-you-opintopolku-title')}
+                className="h-7 w-auto max-w-full"
+              />
+            </h3>
             <div>
               <Trans
                 i18nKey="home.competency-path-help.opintopolku.text-1"
