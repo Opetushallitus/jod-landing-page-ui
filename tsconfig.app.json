@@ -5,7 +5,7 @@
     "useDefineForClassFields": true,
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "module": "ESNext",
-    "types": ["vite/client"],
+    "types": ["vite/client", "node"],
     "skipLibCheck": true,
 
     /* Bundler mode */
@@ -25,9 +25,10 @@
     "noUncheckedSideEffectImports": true,
 
     /* Path aliases */
+    "rootDirs": [".", "./.react-router/types"],
     "paths": {
       "@/*": ["./src/*"]
     }
   },
-  "include": ["src", "e2e"]
+  "include": ["src", "server", "e2e", ".react-router/types/**/*"]
 }

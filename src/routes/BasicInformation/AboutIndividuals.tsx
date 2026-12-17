@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import React from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
@@ -133,5 +134,7 @@ const AboutIndividuals = () => {
     />
   );
 };
+
+export const handle = { title: (t: TFunction) => t('about-individuals.title') };
 
 export default AboutIndividuals;

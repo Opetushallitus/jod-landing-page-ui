@@ -1,3 +1,4 @@
+import React from 'react';
 import { Toast as ReactHotToast, useToaster } from 'react-hot-toast/headless';
 
 import { Toast } from '@jod/design-system';
@@ -13,7 +14,14 @@ export const Toaster = () => {
   // Header 48px + 16px padding = 64px
   // Service bar 40px when open, 4px when closed (scrollY > 0)
   // Margin to edges is 32px according to design
-  const topClass = window.scrollY > 0 ? 'top-[100px]' : 'top-[136px]';
+  const [scrolled, setScrolled] = React.useState(false);
+  React.useEffect(() => {
+    const updateScrolled = () => setScrolled(window.scrollY > 0);
+    updateScrolled();
+    window.addEventListener('scroll', updateScrolled, { passive: true });
+    return () => window.removeEventListener('scroll', updateScrolled);
+  }, []);
+  const topClass = scrolled ? 'top-[100px]' : 'top-[136px]';
 
   return (
     <div

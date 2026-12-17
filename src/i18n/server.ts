@@ -1,0 +1,46 @@
+import i18n, { type LangCode, namespaces, TRANSLATION_REQUEST_TIMEOUT_MS } from './config';
+
+const CACHE_TTL_MS = 60_000;
+
+interface CacheEntry {
+  fetchedAt: number;
+  bundle: Promise<object | undefined>;
+}
+
+const cache = new Map<string, CacheEntry>();
+
+// A failed request keeps the last good bundle, and nothing is requested again before the TTL ends.
+const getBundle = (siteUrl: string, lng: LangCode, ns: string) => {
+  const key = `${lng}/${ns}`;
+  const cached = cache.get(key);
+  if (cached && Date.now() - cached.fetchedAt < CACHE_TTL_MS) {
+    return cached.bundle;
+  }
+  const bundle = fetch(new URL(`/i18n/${ns}/${lng}.json`, siteUrl), {
+    headers: { 'User-Agent': 'jod-landing-page-ssr' },
+    signal: AbortSignal.timeout(TRANSLATION_REQUEST_TIMEOUT_MS),
+  })
+    .then((response) =>
+      response.ok ? (response.json() as Promise<object>) : Promise.reject(new Error(response.statusText)),
+    )
+    .catch(() => cached?.bundle);
+  cache.set(key, { fetchedAt: Date.now(), bundle });
+  return bundle;
+};
+
+// The request gets its own copy of the resource store, so the Tolgee texts never reach the singleton or other requests.
+export const createRequestI18n = async (lng: LangCode) => {
+  const instance = i18n.cloneInstance({ lng, forkResourceStore: true });
+  const siteUrl = process.env.SITE_URL;
+  if (siteUrl) {
+    await Promise.all(
+      namespaces.map(async (ns) => {
+        const bundle = await getBundle(siteUrl, lng, ns);
+        if (bundle) {
+          instance.addResourceBundle(lng, ns, bundle, true, true);
+        }
+      }),
+    );
+  }
+  return instance;
+};

@@ -1,43 +1,41 @@
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 
-import {
-  LogoRgbEn,
-  LogoRgbFi,
-  LogoRgbSv,
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-  useMediaQueries,
-} from '@jod/design-system';
+import { LogoRgbEn, LogoRgbFi, LogoRgbSv, Tooltip, TooltipContent, TooltipTrigger } from '@jod/design-system';
 import { JodAi, JodInfo } from '@jod/design-system/icons';
 
 import {
-  LogoOpintopolkuEn,
-  LogoOpintopolkuFi,
-  LogoOpintopolkuSv,
+  LogoOpintopolku,
   LogoTyomarkkinatoriEn,
   LogoTyomarkkinatoriFi,
   LogoTyomarkkinatoriSv,
 } from '@/components/Logos';
 
-export const getLocalizedLogos = (language: string) => {
+export const getLocalizedLogos = (language: string, t: TFunction) => {
+  const opintopolkuLogo = (
+    <LogoOpintopolku
+      language={language}
+      alt={t('home.how-competency-path-helps-you-opintopolku-title')}
+      className="h-[20px] w-auto"
+    />
+  );
   switch (language) {
     case 'sv':
       return {
         osaamispolkuLogo: <LogoRgbSv size={26} />,
-        opintopolkuLogo: <LogoOpintopolkuSv height={20} />,
+        opintopolkuLogo,
         tyomarkkinatoriLogo: <LogoTyomarkkinatoriSv height={20} />,
       };
     case 'en':
       return {
         osaamispolkuLogo: <LogoRgbEn size={26} />,
-        opintopolkuLogo: <LogoOpintopolkuEn height={20} />,
+        opintopolkuLogo,
         tyomarkkinatoriLogo: <LogoTyomarkkinatoriEn height={20} />,
       };
     default:
       return {
         osaamispolkuLogo: <LogoRgbFi size={26} />,
-        opintopolkuLogo: <LogoOpintopolkuFi height={20} />,
+        opintopolkuLogo,
         tyomarkkinatoriLogo: <LogoTyomarkkinatoriFi height={20} />,
       };
   }
@@ -187,7 +185,7 @@ const MyPathDesktop = () => {
     i18n: { language },
   } = useTranslation();
 
-  const { osaamispolkuLogo, opintopolkuLogo, tyomarkkinatoriLogo } = getLocalizedLogos(language);
+  const { osaamispolkuLogo, opintopolkuLogo, tyomarkkinatoriLogo } = getLocalizedLogos(language, t);
 
   return (
     <svg viewBox="0 0 1092 411" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -398,7 +396,7 @@ const MyPathMobile = () => {
     i18n: { language },
   } = useTranslation();
 
-  const { osaamispolkuLogo, opintopolkuLogo, tyomarkkinatoriLogo } = getLocalizedLogos(language);
+  const { osaamispolkuLogo, opintopolkuLogo, tyomarkkinatoriLogo } = getLocalizedLogos(language, t);
 
   return (
     <figure className="font-semibold -mx-5 flex flex-col gap-5 bg-white p-5 font-poppins text-body-xs sm:-mx-6 sm:p-6">
@@ -497,7 +495,14 @@ const MyPathMobile = () => {
 };
 
 export const MyPathImage = () => {
-  const { md } = useMediaQueries();
-
-  return md ? <MyPathDesktop /> : <MyPathMobile />;
+  return (
+    <>
+      <div className="hidden md:block">
+        <MyPathDesktop />
+      </div>
+      <div className="md:hidden">
+        <MyPathMobile />
+      </div>
+    </>
+  );
 };
