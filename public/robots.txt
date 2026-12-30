@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://osaamispolku.fi/sitemap.xml
+Sitemap: https://osaamispolku.fi/yksilo/sitemap.xml
+Sitemap: https://osaamispolku.fi/ohjaaja/sitemap.xml

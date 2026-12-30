@@ -50,7 +50,7 @@ export default defineConfig({
     },
   ].filter((project) => allBrowsers || defaultProjects.has(project.name)),
   webServer: {
-    command: isCI ? `vite preview --port ${port} --strictPort` : `vite dev --port ${port} --strictPort`,
+    command: isCI ? `vite preview --port ${port} --strictPort` : `react-router dev --port ${port} --strictPort`,
     url: `http://localhost:${port}/fi`,
     reuseExistingServer: !isCI,
   },

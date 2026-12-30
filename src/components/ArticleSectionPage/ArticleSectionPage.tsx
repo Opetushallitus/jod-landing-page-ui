@@ -1,4 +1,4 @@
-import { IconHeading, MainLayout, ScrollHeading, useMediaQueries } from '@jod/design-system';
+import { IconHeading, MainLayout, ScrollHeading } from '@jod/design-system';
 import { JodInfo } from '@jod/design-system/icons';
 
 import type { ArticleSection } from '@/routes/types';
@@ -14,15 +14,14 @@ interface ArticleSectionPageProps {
 }
 
 export const ArticleSectionPage = ({ title, intro, sections, hideNavigation }: ArticleSectionPageProps) => {
-  const { lg } = useMediaQueries();
   return (
     <MainLayout
       breadcrumbComponent={<Breadcrumb />}
       navChildren={!hideNavigation && <ArticleSectionNavigation sections={sections} />}
     >
       <div className="px-5 sm:px-6 lg:pr-0">
-        {!lg && !hideNavigation && (
-          <div className="mb-8">
+        {!hideNavigation && (
+          <div className="mb-8 lg:hidden">
             <ArticleSectionNavigation sections={sections} activeIndicator="dot" collapsed />
           </div>
         )}

@@ -1,17 +1,30 @@
-import { LoaderFunction, replace } from 'react-router';
+import { type MiddlewareFunction, redirect, replace } from 'react-router';
 
 import i18n, { defaultLang, LangCode, supportedLanguageCodes } from '@/i18n/config';
 
-export default (async ({ params: { lng }, context }) => {
-  // Redirect if the language is not supported
-  if (lng && !supportedLanguageCodes.includes(lng as LangCode)) {
-    return replace(`/${defaultLang}`);
-  }
+const isSupported = (lng?: string) => supportedLanguageCodes.includes(lng as LangCode);
 
-  // Change language if it is different from the current language
-  if (lng && lng !== i18n.language && supportedLanguageCodes.includes(lng as LangCode)) {
-    await i18n.changeLanguage(lng);
-  }
+export const middleware: MiddlewareFunction[] = [
+  async ({ params: { lng } }, next) => {
+    if (lng && !isSupported(lng)) {
+      throw redirect(`/${defaultLang}`);
+    }
 
-  return context;
-}) satisfies LoaderFunction;
+    await next();
+  },
+];
+
+export const clientMiddleware: MiddlewareFunction[] = [
+  async ({ params: { lng } }, next) => {
+    if (lng && !isSupported(lng)) {
+      throw replace(`/${defaultLang}`);
+    }
+
+    // Change language if it is different from the current language
+    if (lng && lng !== i18n.language) {
+      await i18n.changeLanguage(lng);
+    }
+
+    await next();
+  },
+];

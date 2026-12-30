@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import React from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -11,7 +12,6 @@ import {
   PageNavigation,
   ScrollHeading,
   useCookieConsent,
-  useMediaQueries,
 } from '@jod/design-system';
 import { JodInfo, JodOpenInNew } from '@jod/design-system/icons';
 
@@ -48,7 +48,6 @@ const RegisterContent = ({ content }: { content: RegisterContentItem[] }) => {
 
 const PrivacyAndCookies = () => {
   const { t } = useTranslation();
-  const { lg } = useMediaQueries();
   const title = t('privacy-policy-and-cookies.title');
   const { open: openCookieConsent } = useCookieConsent();
 
@@ -190,9 +189,7 @@ const PrivacyAndCookies = () => {
         navTitle: t('privacy-policy-and-cookies.register-controller.title'),
         content: (
           <div>
-            <p>
-              <Trans i18nKey="privacy-policy-and-cookies.register-controller.description-1" />
-            </p>
+            <Trans i18nKey="privacy-policy-and-cookies.register-controller.description-1" />
             <ol className="mb-4 ml-6 list-decimal">
               <li>{t('privacy-policy-and-cookies.register-controller.list.item-1')}</li>
               <li>{t('privacy-policy-and-cookies.register-controller.list.item-2')}</li>
@@ -228,9 +225,7 @@ const PrivacyAndCookies = () => {
         navTitle: t('privacy-policy-and-cookies.register-information-content.title'),
         content: (
           <div>
-            <p>
-              <Trans i18nKey="privacy-policy-and-cookies.register-information-content.description" />
-            </p>
+            <Trans i18nKey="privacy-policy-and-cookies.register-information-content.description" />
             <div className="mt-6 flex flex-col gap-2">
               <ArticleAccordion
                 titleText={t('privacy-policy-and-cookies.register-information-content.yksilo.title')}
@@ -246,11 +241,7 @@ const PrivacyAndCookies = () => {
       },
       {
         navTitle: t('privacy-policy-and-cookies.recipients-of-personal-data.title'),
-        content: (
-          <p>
-            <Trans i18nKey="privacy-policy-and-cookies.recipients-of-personal-data.description" />
-          </p>
-        ),
+        content: <Trans i18nKey="privacy-policy-and-cookies.recipients-of-personal-data.description" />,
       },
       {
         navTitle: t('privacy-policy-and-cookies.info-about-3rd-country.title'),
@@ -260,9 +251,7 @@ const PrivacyAndCookies = () => {
         navTitle: t('privacy-policy-and-cookies.storing-time-of-personal-data.title'),
         content: (
           <>
-            <p>
-              <Trans i18nKey="privacy-policy-and-cookies.storing-time-of-personal-data.description" />
-            </p>
+            <Trans i18nKey="privacy-policy-and-cookies.storing-time-of-personal-data.description" />
             <div>
               <h3 className="mt-6 mb-3 font-poppins text-heading-3-mobile sm:text-heading-3">
                 {t('privacy-policy-and-cookies.storing-time-of-personal-data.data-subject-rights.title')}
@@ -390,9 +379,7 @@ const PrivacyAndCookies = () => {
         navTitle: t('privacy-cookies.what.title'),
         content: (
           <div>
-            <p>
-              <Trans i18nKey="privacy-cookies.what.description-1" />
-            </p>
+            <Trans i18nKey="privacy-cookies.what.description-1" />
             <ul className="my-4 ml-5 list-disc">
               <li>{t('privacy-cookies.what.list.item-1')}</li>
               <li>{t('privacy-cookies.what.list.item-2')}</li>
@@ -411,9 +398,7 @@ const PrivacyAndCookies = () => {
               <li>{t('privacy-cookies.what-for.list.item-1')}</li>
               <li>{t('privacy-cookies.what-for.list.item-2')}</li>
             </ul>
-            <p>
-              <Trans i18nKey="privacy-cookies.what-for.description-2" />
-            </p>
+            <Trans i18nKey="privacy-cookies.what-for.description-2" />
           </div>
         ),
       },
@@ -522,11 +507,9 @@ const PrivacyAndCookies = () => {
   return (
     <MainLayout breadcrumbComponent={<Breadcrumb />} navChildren={navChildren}>
       <div className="px-5 sm:px-6 lg:pr-0">
-        {!lg && (
-          <div className="mb-8">
-            <PageNavigation menuSection={menuSection} collapsed />
-          </div>
-        )}
+        <div className="mb-8 lg:hidden">
+          <PageNavigation menuSection={menuSection} collapsed />
+        </div>
         <title>{title}</title>
         <IconHeading icon={<JodInfo />} title={title} testId="privacy-policy-title" />
         <InfoBox items={infoBoxItems} className="mb-8" />
@@ -578,5 +561,7 @@ const PrivacyAndCookies = () => {
     </MainLayout>
   );
 };
+
+export const handle = { title: (t: TFunction) => t('privacy-policy-and-cookies.title') };
 
 export default PrivacyAndCookies;

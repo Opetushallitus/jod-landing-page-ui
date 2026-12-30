@@ -1,7 +1,8 @@
+import type { TFunction } from 'i18next';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { IconHeading, MainLayout, ScrollHeading, useMediaQueries } from '@jod/design-system';
+import { IconHeading, MainLayout, ScrollHeading } from '@jod/design-system';
 import { JodInfo, JodOpenInNew } from '@jod/design-system/icons';
 
 import { ArticleSectionNavigation } from '@/components/ArticleSectionNavigation/ArticleSectionNavigation';
@@ -11,7 +12,6 @@ import type { ArticleSection } from '../types';
 
 const DataSources = () => {
   const { t } = useTranslation();
-  const { lg } = useMediaQueries();
   const title = t('data-sources.title');
 
   const sections: ArticleSection[] = React.useMemo(() => {
@@ -195,11 +195,9 @@ const DataSources = () => {
   return (
     <MainLayout breadcrumbComponent={<Breadcrumb />} navChildren={<ArticleSectionNavigation sections={sections} />}>
       <div className="px-5 sm:px-6 lg:pr-0">
-        {!lg && (
-          <div className="mb-8">
-            <ArticleSectionNavigation sections={sections} activeIndicator="dot" collapsed />
-          </div>
-        )}
+        <div className="mb-8 lg:hidden">
+          <ArticleSectionNavigation sections={sections} activeIndicator="dot" collapsed />
+        </div>
         <title>{title}</title>
         <IconHeading icon={<JodInfo />} title={title} testId="data-sources-title" />
 
@@ -231,5 +229,7 @@ const getLinkData = (label: string, href: string) => {
 const getContentData = (navTitle: string, paragraphs: string[], links: { label: string; href: string }[]) => {
   return { navTitle, paragraphs, links };
 };
+
+export const handle = { title: (t: TFunction) => t('data-sources.title') };
 
 export default DataSources;
